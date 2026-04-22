@@ -6,7 +6,7 @@
   "permissions": ["sidePanel", "scripting", "activeTab", "tabs"],
   "host_permissions": ["https://katele22.app.n8n.cloud/*"],
   "action": {
-    "default_title": "n8n Clipper"
+    "default_title": "AI-powered job search system"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
