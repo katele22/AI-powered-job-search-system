@@ -1,8 +1,8 @@
 // SWITCH URLs HERE:
 // While testing in n8n editor (click "Listen for test event"):
-const WEBHOOK_URL = 'https://katele22.app.n8n.cloud/webhook-test/save-clip';
+//const WEBHOOK_URL = 'https://katele22.app.n8n.cloud/webhook-test/save-clip';
 // Once workflow is Published (in n8n), switch to:
-// const WEBHOOK_URL = 'https://katele22.app.n8n.cloud/webhook/save-clip';
+ const WEBHOOK_URL = 'https://katele22.app.n8n.cloud/webhook/save-clip';
 
 const jobTitleInput = document.getElementById('job-title');
 const keywordsInput = document.getElementById('keywords');
