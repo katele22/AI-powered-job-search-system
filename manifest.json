@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "n8n Quick Clipper",
+  "version": "1.0",
+  "description": "Sends highlighted text to n8n.",
+  "permissions": ["contextMenus", "notifications"],
+  "host_permissions": ["https://katele22.app.n8n.cloud/*"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
