@@ -4,7 +4,7 @@
   "version": "1.0",
   "description": "Sends highlighted text to n8n.",
   "permissions": ["sidePanel", "scripting", "activeTab", "tabs"],
-  "host_permissions": ["https://katele22.app.n8n.cloud/*"],
+  "host_permissions": ["<all_urls>"],
   "action": {
     "default_title": "AI-powered job search system"
   },
