@@ -13,20 +13,43 @@
     h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
     p.subtitle { font-size: 12px; color: #777; margin-bottom: 20px; }
 
-    #preview-box {
+    .field { margin-bottom: 14px; }
+    .field-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    label { font-size: 12px; font-weight: 600; color: #555; }
+    input[type=text], textarea {
+      width: 100%;
       background: #fff;
       border: 1px solid #ddd;
       border-radius: 8px;
-      padding: 12px;
+      padding: 9px 11px;
       font-size: 13px;
-      color: #444;
-      min-height: 80px;
-      margin-bottom: 16px;
-      word-break: break-word;
-      white-space: pre-wrap;
-      line-height: 1.5;
+      color: #222;
+      font-family: inherit;
+      resize: vertical;
     }
-    #preview-box.empty { color: #aaa; font-style: italic; }
+    input[type=text]:focus, textarea:focus { outline: none; border-color: #ff6d6d; }
+    input.capturing { border-color: #f0a500; background: #fffbf0; }
+    #jd-link { color: #888; font-size: 12px; background: #f0f0f0; cursor: default; }
+
+    .capture-btn {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      color: #555;
+      transition: all 0.15s;
+    }
+    .capture-btn:hover { border-color: #f0a500; color: #f0a500; }
+    .capture-btn.active { background: #f0a500; color: #fff; border-color: #f0a500; }
+    #capture-hint {
+      font-size: 11px;
+      color: #f0a500;
+      text-align: center;
+      min-height: 16px;
+      margin-bottom: 10px;
+    }
 
     #sendBtn {
       width: 100%;
@@ -55,9 +78,31 @@
 </head>
 <body>
   <h1>AI-powered job search system</h1>
-  <p class="subtitle">Select text on the page, then click Send.</p>
+  <p class="subtitle">Activate a field, highlight text on the page to fill it.</p>
 
-  <div id="preview-box" class="empty">No text selected yet.</div>
+  <div class="field">
+    <div class="field-header">
+      <label for="job-title">Job Title — Company</label>
+      <button class="capture-btn" data-target="job-title">Capture (Alt+1)</button>
+    </div>
+    <input type="text" id="job-title" placeholder="Highlight text on page..." />
+  </div>
+
+  <div class="field">
+    <div class="field-header">
+      <label for="keywords">Keywords</label>
+      <button class="capture-btn" data-target="keywords">Capture (Alt+2)</button>
+    </div>
+    <input type="text" id="keywords" placeholder="Highlight text on page..." />
+  </div>
+
+  <div id="capture-hint"></div>
+
+  <div class="field">
+    <label>JD Link</label>
+    <input type="text" id="jd-link" readonly />
+  </div>
+
   <button id="sendBtn">Send to n8n Sheet</button>
   <div id="status"></div>
 

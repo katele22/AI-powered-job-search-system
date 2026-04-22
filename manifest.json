@@ -8,6 +8,16 @@
   "action": {
     "default_title": "AI-powered job search system"
   },
+  "commands": {
+    "capture-job-title": {
+      "suggested_key": { "default": "Alt+1" },
+      "description": "Capture job title into panel"
+    },
+    "capture-keywords": {
+      "suggested_key": { "default": "Alt+2" },
+      "description": "Capture keywords into panel"
+    }
+  },
   "side_panel": {
     "default_path": "sidepanel.html"
   },
