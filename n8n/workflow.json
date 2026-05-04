@@ -1,0 +1,941 @@
+{
+  "name": "AI-powered job search system",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "save-clip",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1584,
+        592
+      ],
+      "id": "bdaf2d97-299d-4dfd-9dbd-e2503b199645",
+      "name": "Webhook",
+      "webhookId": "d684d162-5ff0-4b4e-9e07-5618f03dd109"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.brightdata.com/datasets/v3/progress/{{ $('HTTP Request- Post API call to Bright Data').item.json.snapshot_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.BRIGHTDATA_API_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc926503-156f-4e88-9ff9-e54b283fa59c",
+      "name": "Snapshot Progress",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -2352,
+        944
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.brightdata.com/datasets/v3/trigger",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dataset_id",
+              "value": "gd_lpfll7v5hcqtkxl6l"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "uncompressed_webhook",
+              "value": "true"
+            },
+            {
+              "name": "type",
+              "value": "discover_new"
+            },
+            {
+              "name": "discover_by",
+              "value": "=keyword"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.BRIGHTDATA_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"location\": \"{{ $('On form submission - Discover Jobs').item.json['Job Location'] }}\",\n    \"keyword\": \"{{ $('On form submission - Discover Jobs').item.json.Keyword }}\",\n    \"country\": \"{{ $('On form submission - Discover Jobs').item.json['Country (2 letters)'] }}\",\n    \"time_range\": \"Past 24 hours\",\n    \"job_type\": \"Part-time\",\n    \"experience_level\": \"\",\n    \"remote\": \"\",\n    \"company\": \"\"\n  }\n] ",
+        "options": {}
+      },
+      "id": "eb2b7552-331f-44f7-9222-320289d62782",
+      "name": "HTTP Request- Post API call to Bright Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -2800,
+        992
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "id": "2c0191e9-d340-435f-bced-21317b8d69de",
+      "name": "Wait - Polling Bright Data",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        -2576,
+        1024
+      ],
+      "webhookId": "8005a2b3-2195-479e-badb-d90e4240e699",
+      "executeOnce": false,
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7932282b-71bb-4bbb-ab73-4978e554de7e",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "running"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "533cfc5c-75a6-4a13-92e4-f1b894811611",
+      "name": "If - Checking status of Snapshot - if data is ready or not",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -2128,
+        1024
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "url": "=https://api.brightdata.com/datasets/v3/snapshot/{{ $json.snapshot_id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.BRIGHTDATA_API_KEY}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "36677fd4-3d88-4ef0-becd-3731dc0d23c5",
+      "name": "HTTP Request - Getting data from Bright Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1904,
+        1024
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1iwfrKfG5_NUy3XLq7ZW3tvy1_MVxcEzw-izr16bv3Mw",
+          "mode": "list",
+          "cachedResultName": "Copy of NoFluff-N8N-Sheet-Template-Job Scraping WIth Bright Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iwfrKfG5_NUy3XLq7ZW3tvy1_MVxcEzw-izr16bv3Mw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "input",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iwfrKfG5_NUy3XLq7ZW3tvy1_MVxcEzw-izr16bv3Mw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_posting_id",
+              "displayName": "job_posting_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_title",
+              "displayName": "job_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_id",
+              "displayName": "company_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_location",
+              "displayName": "job_location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_summary",
+              "displayName": "job_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_seniority_level",
+              "displayName": "job_seniority_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_function",
+              "displayName": "job_function",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_employment_type",
+              "displayName": "job_employment_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_industries",
+              "displayName": "job_industries",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_base_pay_range",
+              "displayName": "job_base_pay_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_url",
+              "displayName": "company_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_posted_time",
+              "displayName": "job_posted_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_num_applicants",
+              "displayName": "job_num_applicants",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "discovery_input",
+              "displayName": "discovery_input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "apply_link",
+              "displayName": "apply_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country_code",
+              "displayName": "country_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title_id",
+              "displayName": "title_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_logo",
+              "displayName": "company_logo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_posted_date",
+              "displayName": "job_posted_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_poster.name",
+              "displayName": "job_poster.name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_poster.title",
+              "displayName": "job_poster.title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_poster.url",
+              "displayName": "job_poster.url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_availability",
+              "displayName": "application_availability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_description_formatted",
+              "displayName": "job_description_formatted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_salary.min_amount",
+              "displayName": "base_salary.min_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_salary.max_amount",
+              "displayName": "base_salary.max_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_salary.currency",
+              "displayName": "base_salary.currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_salary.payment_period",
+              "displayName": "base_salary.payment_period",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_poster",
+              "displayName": "job_poster",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "base_salary",
+              "displayName": "base_salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "salary_standards",
+              "displayName": "salary_standards",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "is_easy_apply",
+              "displayName": "is_easy_apply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "input",
+              "displayName": "input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "job_description_plain",
+              "displayName": "job_description_plain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3f2cddff-8708-4353-9e8f-ab2e475957a3",
+      "name": "Google Sheets - Adding All Job Posts",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -1152,
+        864
+      ],
+      "typeVersion": 4.3,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "{{$env.GOOGLE_SHEETS_OAUTH2_ID}}",
+          "name": "{{$env.GOOGLE_SHEETS_OAUTH2_NAME}}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2848,
+        432
+      ],
+      "id": "64096e73-e89c-4a6a-b628-2620ab9afd00",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2624,
+        432
+      ],
+      "id": "f99b9053-5799-46ed-9f77-b6dbe508334b",
+      "name": "Download resume"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -2208,
+        640
+      ],
+      "id": "28733257-9229-47dc-a0f5-b3db89a29deb",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "{{$env.OPENAI_API_ID}}",
+          "name": "{{$env.OPENAI_API_NAME}}"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -2048,
+        656
+      ],
+      "id": "ac67ca72-05f7-4375-86bd-44270c30004e",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2400,
+        432
+      ],
+      "id": "e4b02c73-e5d0-4c85-a320-52035d2e850f",
+      "name": "Extract from resume"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2192,
+        432
+      ],
+      "id": "2f6cf812-ee2b-44fa-b8f7-389727900b43",
+      "name": "Extract keywords from resume"
+    },
+    {
+      "parameters": {
+        "sendTo": "<__PLACEHOLDER_VALUE__your-email@example.com__>",
+        "subject": "={{ $json.jobCount }} New Job Postings from Bright Data",
+        "message": "={{ $json.emailBody }}",
+        "options": {}
+      },
+      "id": "90675772-f7e5-4070-94c5-1eca20071983",
+      "name": "Send Email Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1136,
+        1088
+      ],
+      "webhookId": "cbcd0221-1fe8-44c1-8c57-ad81ebaa34d3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Helper function to strip HTML tags\nfunction stripHtml(html) {\n  return html\n    .replace(/<[^>]+>/g, '')    // remove all HTML tags\n    .replace(/&nbsp;/g, ' ')     // decode HTML entities\n    .replace(/&[a-z]+;/g, '')    // remove other HTML entities\n    .replace(/\\s+/g, ' ')        // normalize whitespace\n    .trim();\n}\n\nreturn items.map(item => {\n  const data = item.json;\n\n  // Flatten job_poster\n  if (data.job_poster) {\n    data.job_poster_name = data.job_poster.name || '';\n    data.job_poster_title = data.job_poster.title || '';\n    data.job_poster_url = data.job_poster.url || '';\n    delete data.job_poster;\n  }\n\n  // Flatten base_salary\n  if (data.base_salary) {\n    data.salary_min = data.base_salary.min_amount || '';\n    data.salary_max = data.base_salary.max_amount || '';\n    data.salary_currency = data.base_salary.currency || '';\n    data.salary_period = data.base_salary.payment_period || '';\n    delete data.base_salary;\n  }\n\n  // Clean up job description HTML\n  if (data.job_description_formatted) {\n    data.job_description_plain = stripHtml(data.job_description_formatted);\n  }\n\n  return { json: data };\n});\n"
+      },
+      "id": "541fc372-d4e0-4e52-9144-e7312bb10b07",
+      "name": "Flatten Data Bright Output",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -1600,
+        1008
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## Extracting Keywords:\n- Schedule a time for the system to start.\n- Download and extract the user's resume.\n- AI identifies key terms to use for the LinkedIn search.",
+        "height": 528,
+        "width": 1024
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2880,
+        272
+      ],
+      "id": "51c9862a-bff0-4227-b378-4153ad88994e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Approach 1: Manual Searching\n- webhook is listening to a chrome extension\n-  user highlights data from a job posting themself\n- the data is then saved to the google sheet\n",
+        "height": 368,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1632,
+        352
+      ],
+      "id": "0ede34bb-ff14-4607-95c1-6daafa1184c2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Bright Data Automation:\n- Post API call to Bright Data using AI-generated keywords.\n- Poll the snapshot until the LinkedIn scrape is complete.\n- Get the raw data once the status is \"Success.\"",
+        "height": 416,
+        "width": 1200
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2960,
+        848
+      ],
+      "id": "5a1c0734-952d-4861-8900-701eaa6f9d4f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Approach 2: Automated scraping\n",
+        "height": 1120,
+        "width": 1536,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3248,
+        192
+      ],
+      "id": "26d058a1-e9ee-4bcc-90d1-1fe7bdb9abc9",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Save & Notify:\nAdd all job posts to the Google Sheet.Send email notification to confirm scraping is done.",
+        "height": 528,
+        "width": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1280,
+        736
+      ],
+      "id": "3b1b1d99-50cf-4d0d-9a3e-61e4f112b0eb",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Adding All Job Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Snapshot Progress": {
+      "main": [
+        [
+          {
+            "node": "If - Checking status of Snapshot - if data is ready or not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Polling Bright Data": {
+      "main": [
+        [
+          {
+            "node": "Snapshot Progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request- Post API call to Bright Data": {
+      "main": [
+        [
+          {
+            "node": "Wait - Polling Bright Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Getting data from Bright Data": {
+      "main": [
+        [
+          {
+            "node": "Flatten Data Bright Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - Checking status of Snapshot - if data is ready or not": {
+      "main": [
+        [
+          {
+            "node": "Wait - Polling Bright Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Getting data from Bright Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract keywords from resume",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download resume": {
+      "main": [
+        [
+          {
+            "node": "Extract from resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extract keywords from resume",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from resume": {
+      "main": [
+        [
+          {
+            "node": "Extract keywords from resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Adding All Job Posts": {
+      "main": [
+        []
+      ]
+    },
+    "Flatten Data Bright Output": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Adding All Job Posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract keywords from resume": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request- Post API call to Bright Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "637c06a5-5b68-4bdf-855c-862d8db67f46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c264c63a9552d9c004f75c2b2dec469e06672daa20b5b2c017687be4b4fa13c0"
+  },
+  "id": "CNZpM17ETH0yOPVP",
+  "tags": []
+}
